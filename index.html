@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>カブ価予想</title>
+<meta name="theme-color" content="#f7f1d6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 方向性(常に明るい配色の単一テーマ): やわらかい草原。クリーム地に水玉、ぷっくりした丸い枠、立体ボタン、葉っぱの緑 */
+:root {
+  color-scheme: light;
+  --bg: #f7f1d6; --dot: rgba(110,170,90,.20);
+  --surface: #fffdf4; --line: #e6d9a6; --edge: #e3d49a;
+  --tile: #fbf1c9; --hl: #dcf2d6; --sky: #d8edf9;
+  --ink: #4a3b2a; --ink-2: #6b5a43; --ink-3: #7c6c55;
+  --leaf: #2a8a52; --leaf-edge: #1d6b3c; --leaf-ink: #ffffff;
+  --accent: #2a78d6; --accent-soft: rgba(42,120,214,.16);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+  --warn-bg: #fff0c2; --warn-ink: #6b4a00;
+  --bad-bg: #fde0dc; --bad-ink: #8a1f1b;
+  --font-d: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+  --font-b: "Zen Maru Gothic", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 2.5px, transparent 3px);
+  background-size: 24px 24px;
+  color: var(--ink); font-family: var(--font-b); font-size: 14px; line-height: 1.5; -webkit-text-size-adjust: 100%;
+}
+.wrap { max-width: 1000px; margin: 0 auto; padding: 14px 12px 36px; display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; align-items: center; gap: 12px; }
+header svg { width: 52px; height: 52px; flex: none; }
+.ttl { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+h1 { font-family: var(--font-d); font-size: 26px; margin: 0; letter-spacing: .04em; line-height: 1.1; }
+.sub { margin: 0; font-size: 12px; color: var(--ink-2); background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 2px 12px; width: fit-content; max-width: 100%; }
+.main { display: grid; grid-template-columns: 340px 1fr; gap: 14px; align-items: start; }
+.left { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 14px; }
+.right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (max-width: 860px) { .main { grid-template-columns: 1fr; } .left { position: static; } }
+.card { background: var(--surface); border: 3px solid var(--line); border-radius: 22px; padding: 14px; box-shadow: 0 4px 0 var(--edge); }
+h2 { font-family: var(--font-d); font-size: 15px; margin: 0 0 10px; display: inline-block; background: var(--hl); border-radius: 999px; padding: 2px 14px; }
+.row { display: flex; gap: 8px; }
+label.f { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 700; color: var(--ink-2); flex: 1; min-width: 0; }
+input, select, button { font: inherit; color: var(--ink); }
+input[type=number], select { background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 6px 6px; min-height: 38px; width: 100%; min-width: 0; font-variant-numeric: tabular-nums; font-weight: 700; }
+input[type=number] { text-align: right; -moz-appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input::placeholder { color: var(--ink-3); opacity: .6; font-weight: 400; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.grid { display: grid; grid-template-columns: 30px repeat(6, minmax(0, 1fr)); gap: 5px; align-items: center; margin-top: 12px; }
+.grid .h { font-size: 12px; color: var(--ink); text-align: center; font-family: var(--font-d); font-weight: 700; background: var(--tile); border-radius: 999px; padding: 1px 0; }
+.grid .k { font-size: 11px; color: var(--ink-2); font-weight: 700; }
+.weeknav { display: flex; align-items: center; gap: 6px; margin: 2px 0 4px; }
+.weeknav button { min-height: 40px; padding: 6px 10px; white-space: nowrap; flex: 0 0 auto; }
+.weeknav button.primary { flex: 0 0 auto; border-radius: 999px; padding: 6px 14px; }
+.weeknav button:disabled { opacity: .4; cursor: default; box-shadow: none; transform: none; }
+.wlabel { flex: 1; min-width: 0; text-align: center; line-height: 1.25; }
+.wlabel b { display: block; font-family: var(--font-d); font-size: 14px; white-space: nowrap; }
+.wlabel small { display: inline-block; font-size: 11px; font-weight: 700; color: var(--leaf-ink); background: var(--leaf); border-radius: 999px; padding: 0 8px; margin-top: 2px; }
+.wlabel small:empty { display: none; }
+.row .fb { flex: .5; } .row .fp { flex: 1.5; }
+.lab { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ptag { flex: 0 0 auto; font-size: 10px; line-height: 1.25; font-weight: 700; border-radius: 10px; padding: 2px 8px; }
+.ptag:empty { display: none; }
+.ptag.auto { background: var(--leaf); color: var(--leaf-ink); }
+.ptag.manual { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid currentColor; }
+select:disabled { opacity: .75; cursor: not-allowed; }
+.pcap { margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.opt { font-weight: 400; color: var(--ink-3); font-size: 11px; }
+.syncstat { margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.syncstat.ok { color: var(--leaf-edge); } .syncstat.bad { color: var(--bad-ink); }
+#syncCard details { margin: 6px 0 8px; font-size: 12px; }
+#syncCard summary { cursor: pointer; font-weight: 700; color: var(--leaf-edge); }
+#syncCard .steps { margin: 6px 0 4px; padding-left: 20px; }
+#syncCard a { color: var(--accent); font-weight: 700; }
+.tokrow { align-items: center; gap: 8px; }
+.tokrow input { flex: 1; min-width: 0; background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 6px 10px; min-height: 38px; }
+.tokrow button.primary { flex: 0 0 auto; border-radius: 999px; }
+.wnote { margin: 0 0 10px; font-size: 11px; color: var(--ink-3); }
+.btns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+button { background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 38px; cursor: pointer; font-weight: 700; box-shadow: 0 3px 0 var(--edge); transition: transform .08s, box-shadow .08s; }
+button:hover { border-color: var(--leaf); }
+button:active { transform: translateY(3px); box-shadow: 0 0 0 var(--edge); }
+button.primary { background: var(--leaf); border-color: var(--leaf-edge); color: var(--leaf-ink); box-shadow: 0 4px 0 var(--leaf-edge); flex: 1 1 100%; border-radius: 18px; padding: 8px 14px; }
+button.primary:active { box-shadow: 0 0 0 var(--leaf-edge); transform: translateY(4px); }
+.note { border-radius: 14px; padding: 8px 12px; font-size: 12px; margin-top: 12px; font-weight: 500; }
+.note.ok { background: var(--hl); color: var(--leaf-edge); border: 2px solid var(--leaf); font-weight: 700; }
+.note.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.note.bad { background: var(--bad-bg); color: var(--bad-ink); }
+.note .btns { margin-top: 6px; }
+.note button { font-size: 12px; min-height: 32px; }
+.tabrow { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin: 0 0 6px; }
+.basis { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--ink-2); }
+.basis select { width: auto; min-height: 34px; border-radius: 999px; padding: 4px 12px; background: var(--tile); }
+.basisrow { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; margin: 10px 0 4px; }
+.basisrow .modenote { flex: 1 1 200px; margin: 0; }
+.modenote { margin: 0 0 10px; font-size: 11px; color: var(--ink-2); background: var(--tile); border-radius: 12px; padding: 5px 12px; }
+.tabs { display: inline-flex; gap: 4px; background: var(--tile); padding: 4px; border-radius: 999px; margin: 0; }
+.tabs button { border: none; box-shadow: none; background: none; font-family: var(--font-d); padding: 5px 20px; color: var(--ink-2); min-height: 34px; }
+.tabs button:active { transform: none; }
+.tabs button[aria-selected=true] { background: var(--leaf); color: var(--leaf-ink); box-shadow: 0 3px 0 var(--leaf-edge); }
+.pats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 480px) { .pats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pat .t { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; }
+.pat .t b { font-size: 16px; font-variant-numeric: tabular-nums; font-family: var(--font-d); }
+.pat .bar { height: 12px; background: var(--tile); border-radius: 999px; overflow: hidden; margin-top: 3px; }
+.pat .bar i { display: block; height: 100%; border-radius: 999px; min-width: 0; }
+.pat.top .t span::before { content: "\2605 "; color: var(--s4); }
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.tile { background: var(--tile); border-radius: 16px; padding: 7px 12px; flex: 1 1 96px; }
+.tile .k { font-size: 11px; color: var(--ink-2); font-weight: 700; }
+.tile .big { font-family: var(--font-d); font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.tile .s { font-size: 11px; color: var(--ink-3); }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 11px; color: var(--ink-2); margin-bottom: 4px; font-weight: 500; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend svg { width: 12px; height: 12px; flex: none; }
+.sw { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+.chartbox { position: relative; background: var(--bg); border-radius: 16px; padding: 6px 4px 2px; }
+.chartbox svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chartbox svg text { fill: var(--ink-3); font-size: 11px; font-family: var(--font-b); }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--edge); border-radius: 12px; padding: 6px 10px; font-size: 12px; white-space: nowrap; display: none; z-index: 2; }
+.seg { display: inline-flex; background: var(--tile); border-radius: 999px; padding: 3px; margin-top: 10px; gap: 2px; }
+.seg button { border: none; box-shadow: none; min-height: 30px; padding: 3px 12px; font-size: 12px; background: none; color: var(--ink-2); }
+.seg button:active { transform: none; }
+.seg button[aria-pressed=true] { background: var(--leaf); color: var(--leaf-ink); box-shadow: 0 2px 0 var(--leaf-edge); }
+.tblhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tblhead .hint { font-size: 11px; color: var(--ink-3); margin-top: 10px; }
+table { border-collapse: separate; border-spacing: 4px; width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; margin-top: 4px; }
+th, td { padding: 4px 2px; text-align: center; border-radius: 12px; }
+td { background: var(--surface); border: 2px solid var(--line); }
+th { font-size: 12px; font-weight: 700; color: var(--ink); font-family: var(--font-d); background: var(--tile); }
+th.rh { width: 34px; font-size: 11px; }
+td .e { font-weight: 700; font-size: 15px; display: block; line-height: 1.2; }
+td .r { display: block; font-size: 10px; color: var(--ink-3); line-height: 1.3; }
+td.best { background: var(--hl); border-color: var(--leaf); }
+td.known { background: var(--sky); border-color: transparent; }
+td.known .e { color: var(--accent); }
+.foot { font-size: 11px; color: var(--ink-2); background: var(--surface); border: 2px dashed var(--line); border-radius: 18px; padding: 8px 14px; }
+.foot p { margin: 4px 0; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }
+@media (prefers-reduced-motion: no-preference) { .pat .bar i { transition: width .25s; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg viewBox="0 0 64 64" role="img" aria-label="かぶのイラスト">
+      <path d="M32 26 C27 14 19 10 13 13 C19 17 24 21 28 27Z" fill="#5cc07a" stroke="#2f8a55" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M32 26 C37 14 45 10 51 13 C45 17 40 21 36 27Z" fill="#5cc07a" stroke="#2f8a55" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M32 27 C29 17 30 10 33 4 C37 11 37 19 35 27Z" fill="#7fd493" stroke="#2f8a55" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="32" cy="43" rx="19" ry="17" fill="#fffdf4" stroke="#4a3b2a" stroke-width="2.5"/>
+      <path d="M14 39 C15 31 23 26 32 26 C41 26 49 31 50 39 C43 35 21 35 14 39Z" fill="#e9a3c9" opacity=".85"/>
+      <path d="M32 60 L32 63.5" stroke="#4a3b2a" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="25.5" cy="44" r="2.2" fill="#4a3b2a"/><circle cx="38.5" cy="44" r="2.2" fill="#4a3b2a"/>
+      <circle cx="21" cy="49" r="2.8" fill="#f4a9b5" opacity=".8"/><circle cx="43" cy="49" r="2.8" fill="#f4a9b5" opacity=".8"/>
+      <path d="M29 49 Q32 52.5 35 49" fill="none" stroke="#4a3b2a" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div class="ttl">
+      <h1>カブ価予想</h1>
+      <p class="sub">入力した価格から、この週と次の週のカブ価を予想します</p>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <section class="card" aria-labelledby="h-in">
+        <h2 id="h-in">カブ価の入力</h2>
+        <div class="weeknav">
+          <button id="wprev" type="button" aria-label="前の週へ">◀ 前の週</button>
+          <div class="wlabel"><b id="wdate"></b><small id="wtag"></small></div>
+          <button id="wnext" type="button" class="primary" aria-label="次の週へ">次の週 ▶</button>
+        </div>
+        <p class="wnote">日曜の日付ごとに、直近3週分を自動で保存します(4週目に進むと一番古い週を消します)。</p>
+        <div class="row">
+          <label class="f fb">日曜の買値
+            <input type="number" id="buy" inputmode="numeric" min="90" max="110" placeholder="90〜110">
+          </label>
+          <label class="f fp"><span class="lab">先週のパターン<span class="ptag" id="prevtag"></span></span>
+            <select id="prev">
+              <option value="-1">わからない</option>
+              <option value="0">波型</option>
+              <option value="1">跳ね大型</option>
+              <option value="2">減少型</option>
+              <option value="3">跳ね小型</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid" id="grid"></div>
+        <div id="conf"></div>
+        <div id="adv"></div>
+        <div id="msg"></div>
+      </section>
+    </div>
+
+    <div class="right">
+      <section class="card">
+        <div class="tabrow">
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" id="tab1" aria-selected="true" aria-controls="panel1">この週</button>
+            <button type="button" role="tab" id="tab2" aria-selected="false" aria-controls="panel2">次の週</button>
+          </div>
+        </div>
+        <div id="panel1" role="tabpanel" aria-labelledby="tab1">
+          <p class="pcap" id="cap1"></p>
+          <div class="pats" id="pats"></div>
+          <div class="tiles" id="tiles"></div>
+          <div class="legend">
+            <span><i class="sw" style="background:var(--accent-soft);border:1px solid var(--accent)"></i>取りうる範囲</span>
+            <span><i class="sw" style="height:3px;background:var(--accent)"></i>期待値</span>
+            <span><svg aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/></svg>入力済み</span>
+          </div>
+          <div class="chartbox" id="cb1"></div>
+          <div class="tblhead"><div class="seg" role="group" aria-label="表の表示切替"><button type="button" data-mode="target" aria-pressed="true">利確目安</button><button type="button" data-mode="price" aria-pressed="false">売値の期待値</button></div><span class="hint" id="hint1"></span></div>
+          <div class="basisrow"><label class="basis">利確の基準
+              <select class="basisSel" aria-label="利確の基準">
+                <option value="log">複利重視(おすすめ)</option>
+                <option value="mean">平均重視</option>
+                <option value="cap15">1.5倍で満足(堅実)</option>
+              </select>
+            </label><p class="modenote"></p></div>
+          <table id="tb1"></table>
+        </div>
+        <div id="panel2" role="tabpanel" aria-labelledby="tab2" hidden>
+          <p class="pcap" id="cap2"></p>
+          <div class="pats" id="pats2"></div>
+          <div class="tiles" id="tiles2"></div>
+          <div class="legend">
+            <span><i class="sw" style="background:var(--accent-soft);border:1px solid var(--accent)"></i>取りうる範囲(買値90〜110)</span>
+            <span><i class="sw" style="height:3px;background:var(--accent)"></i>期待値(買値100で計算)</span>
+          </div>
+          <div class="chartbox" id="cb2"></div>
+          <div class="tblhead"><div class="seg" role="group" aria-label="表の表示切替"><button type="button" data-mode="target" aria-pressed="true">利確目安</button><button type="button" data-mode="price" aria-pressed="false">売値の期待値</button></div><span class="hint" id="hint2"></span></div>
+          <div class="basisrow"><label class="basis">利確の基準
+              <select class="basisSel" aria-label="利確の基準">
+                <option value="log">複利重視(おすすめ)</option>
+                <option value="mean">平均重視</option>
+                <option value="cap15">1.5倍で満足(堅実)</option>
+              </select>
+            </label><p class="modenote"></p></div>
+          <table id="tb2"></table>
+        </div>
+      </section>
+      <section class="foot">
+        <p>ゲーム内の価格決定の仕組みを元にした近似計算です。期待値は入力に合う全パターンの平均で、跳ね型は一部の時間帯だけ極端に高くなるため、範囲の上限も合わせて見てください。</p>
+        <p>利確目安は、残りの時間帯を最適に売り分けたとき期待売値が最大になる基準です(各時間帯で「今売る」と「待つ」の期待値が等しくなる価格)。「利確の基準」で、何を重視するかを選べます。複利重視と平均重視はほぼ同じ結果になり、1.5倍で満足は平均を下げて、1.5倍以上で売れる確率を少し上げます。6000通りのシミュレーションによる近似です。次に売る枠の目安は、その枠の価格が出た場合を仮定して計算し直しています。直前の時間帯の価格(上がり始めか、下がり続きか)も判定に使い、減少の途中では直前の価格から次の価格の範囲を絞り込みます。</p>
+        <p>買値が不明なら空欄でOK(90〜110で計算)。入力はこの端末のブラウザに自動保存されます(下の「自動バックアップ」で、外にも保存できます)。</p>
+      </section>
+      <section class="card" id="syncCard">
+        <h2 id="h-sync">自動バックアップ <small class="opt">(任意・無料)</small></h2>
+        <p class="syncstat" id="syncStat">未設定: いまは、この端末のブラウザだけに保存しています。</p>
+        <div id="syncOff">
+          <p class="wnote">GitHubの非公開メモ(Gist)に、入力するたびに自動で保存します。ブラウザのデータを消しても、機種変更しても、同じトークンを貼れば元に戻ります。Claudeがなくても動きます。</p>
+          <details>
+            <summary>設定のしかた(最初の1回だけ)</summary>
+            <ol class="steps">
+              <li>GitHubのアカウントがなければ作る(無料)。</li>
+              <li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=kabu-yosou" target="_blank" rel="noopener">ここを開く</a>(ログインを求められたらログイン)。</li>
+              <li>「Expiration」を <b>No expiration</b> にして、いちばん下の「Generate token」を押す。</li>
+              <li>出てきた <b>ghp_</b> で始まる文字列をコピーして、下の欄に貼り、「開始」を押す。</li>
+            </ol>
+            <p class="wnote">このトークンはGistの読み書きしかできません。この端末のブラウザにだけ保存されます。</p>
+          </details>
+          <div class="row tokrow">
+            <input type="password" id="ghToken" placeholder="ghp_ で始まるトークンを貼る" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="GitHubトークン">
+            <button type="button" id="ghStart" class="primary">開始</button>
+          </div>
+        </div>
+        <div id="syncOn" hidden>
+          <p class="wnote">別の端末で使うときは、同じトークンを貼ると同じデータが出ます。</p>
+          <div class="btns"><button type="button" id="ghNow">いま同期する</button><button type="button" id="ghOff">この端末の連携を解除</button></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+// あつ森カブ価予測ロジック
+// 価格配列は14要素: [買値, 買値, 月AM, 月PM, ... 土AM, 土PM]。index 2..13 が売値。
+var PATTERN_NAMES = ['波型', '跳ね大型', '減少型', '跳ね小型'];
+// 前週パターン -> 今週パターンの遷移確率
+var TRANSITION = [
+  [0.20, 0.30, 0.15, 0.35],
+  [0.50, 0.05, 0.20, 0.25],
+  [0.25, 0.45, 0.05, 0.25],
+  [0.45, 0.25, 0.15, 0.15]
+];
+// 前週不明のときの事前確率(遷移行列の定常分布)
+var STATIONARY = [0.3462, 0.2475, 0.1476, 0.2587];
+
+function fl(x) { return Math.floor(x + 1e-9); }
+function ce(x) { return Math.ceil(x - 1e-9); }
+
+// 1スロットの仕様: レート範囲[lo,hi]、価格オフセットoff、減少フェーズなら dec={first,rLo,rHi,dMax,dMin}
+function hiSlot(lo, hi, off) { return { lo: lo, hi: hi, off: off || 0, dec: null }; }
+// 減少フェーズ: 開始レート[rLo,rHi]、1回ごとの減少は dMin〜dMax(最小減〜最大減)
+function decSlots(len, rLo, rHi, dMax, dMin) {
+  var out = [];
+  for (var i = 0; i < len; i++) {
+    out.push({ lo: rLo - i * dMax, hi: rHi - i * dMin, off: 0, dec: { first: i === 0, rLo: rLo, rHi: rHi, dMax: dMax, dMin: dMin } });
+  }
+  return out;
+}
+function staticSlots(spec, base) {
+  return spec.map(function (sp) { return { min: fl(sp.lo * base) + sp.off, max: ce(sp.hi * base) + sp.off }; });
+}
+
+// 各パターンの全バリエーション。w は、そのパターン内での出現確率(合計1)
+function variants(pattern, base) {
+  var res = [], i, spec;
+  function add(spec, w) { res.push({ spec: spec, slots: staticSlots(spec, base), w: w }); }
+  if (pattern === 0) {
+    for (var h1 = 0; h1 <= 6; h1++) {
+      for (var d1 = 2; d1 <= 3; d1++) {
+        for (var h3 = 0; h3 <= 6 - h1; h3++) {
+          var h2 = 7 - h1 - h3, d2 = 5 - d1;
+          spec = [];
+          for (i = 0; i < h1; i++) spec.push(hiSlot(0.9, 1.4));
+          spec = spec.concat(decSlots(d1, 0.6, 0.8, 0.1, 0.04));
+          for (i = 0; i < h2; i++) spec.push(hiSlot(0.9, 1.4));
+          spec = spec.concat(decSlots(d2, 0.6, 0.8, 0.1, 0.04));
+          for (i = 0; i < h3; i++) spec.push(hiSlot(0.9, 1.4));
+          add(spec, (1 / 7) * (1 / (7 - h1)) * (1 / 2));
+        }
+      }
+    }
+  } else if (pattern === 1) {
+    var mn = [0.9, 1.4, 2.0, 1.4, 0.9, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4];
+    var mx = [1.4, 2.0, 6.0, 2.0, 1.4, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9];
+    for (var ps = 3; ps <= 9; ps++) {
+      spec = decSlots(ps - 2, 0.85, 0.9, 0.05, 0.03);
+      for (i = 0; i < 12 - (ps - 2); i++) spec.push(hiSlot(mn[i], mx[i]));
+      add(spec, 1 / 7);
+    }
+  } else if (pattern === 2) {
+    add(decSlots(12, 0.85, 0.9, 0.05, 0.03), 1);
+  } else {
+    for (var p3 = 2; p3 <= 9; p3++) {
+      var dl = p3 - 2;
+      spec = decSlots(dl, 0.4, 0.9, 0.05, 0.03);
+      spec.push(hiSlot(0.9, 1.4)); spec.push(hiSlot(0.9, 1.4));
+      spec.push(hiSlot(1.4, 2.0, -1)); spec.push(hiSlot(1.4, 2.0, 0)); spec.push(hiSlot(1.4, 2.0, -1));
+      spec = spec.concat(decSlots(12 - dl - 5, 0.4, 0.9, 0.05, 0.03));
+      add(spec, 1 / 8);
+    }
+  }
+  return res;
+}
+
+// 1つのバリエーションを入力と照合する。減少フェーズでは、観測した価格からレートの範囲を絞り込み、
+// 次のスロットの範囲と尤度に反映する。矛盾すれば null。
+function evalVariant(spec, base, prices, fudge) {
+  var cur = null, like = 1, slots = [];
+  for (var s = 0; s < 12; s++) {
+    var sp = spec[s], lo, hi;
+    if (sp.dec) {
+      if (sp.dec.first || !cur) cur = [sp.dec.rLo, sp.dec.rHi];
+      else cur = [cur[0] - sp.dec.dMax, cur[1] - sp.dec.dMin];
+      lo = cur[0]; hi = cur[1];
+    } else { lo = sp.lo; hi = sp.hi; cur = null; }
+    slots.push({ min: Math.max(0, fl(lo * base) + sp.off), max: ce(hi * base) + sp.off });
+    var pr = prices[s];
+    if (pr != null) {
+      var pe = pr - sp.off;
+      var a = Math.max(lo, (pe - fudge - 1) / base), b = Math.min(hi, (pe + fudge) / base);
+      if (a > b + 1e-9) return null;
+      like *= Math.max(b - a, 1e-6) / (hi - lo);
+      if (sp.dec) cur = [Math.min(a, b), b];
+    }
+  }
+  return { slots: slots, like: like };
+}
+
+// 入力との照合。prices: 長さ12(null=未入力)、buy: 数値 or null
+// fudge: 許容誤差。戻り値: パターンごとの重みと各スロットの min/max/期待値
+function analyze(buy, prices, prevPattern, fudge) {
+  var bases = [];
+  if (buy) bases.push(buy); else for (var b = 90; b <= 110; b++) bases.push(b);
+  var prior = prevPattern >= 0 && prevPattern <= 3 ? TRANSITION[prevPattern] : STATIONARY;
+  var patW = [0, 0, 0, 0];
+  var acc = [];
+  for (var i = 0; i < 12; i++) acc.push({ w: 0, mid: 0, min: 1e9, max: -1e9 });
+  var totalW = 0, maxMidSum = 0, baseSum = 0, scen = [];
+  var slotMax = []; // 各スロットが週内最高値になる確率の近似用
+  for (i = 0; i < 12; i++) slotMax.push(0);
+  var P, V, v, bi, s, ok, like, w, nv;
+  for (P = 0; P < 4; P++) {
+    for (bi = 0; bi < bases.length; bi++) {
+      V = variants(P, bases[bi]);
+      for (v = 0; v < V.length; v++) {
+        var ev = evalVariant(V[v].spec, bases[bi], prices, fudge);
+        if (!ev) continue;
+        w = prior[P] * V[v].w / bases.length * ev.like;
+        patW[P] += w; totalW += w; baseSum += w * bases[bi]; scen.push({ slots: ev.slots, w: w });
+        var best = -1, bestIdx = -1;
+        for (s = 0; s < 12; s++) {
+          var rr = ev.slots[s];
+          var known = prices[s] != null;
+          var mid = known ? prices[s] : (rr.min + rr.max) / 2;
+          acc[s].w += w; acc[s].mid += w * mid;
+          var lo = known ? prices[s] : Math.max(rr.min, 0), hi = known ? prices[s] : rr.max;
+          if (lo < acc[s].min) acc[s].min = lo;
+          if (hi > acc[s].max) acc[s].max = hi;
+          if (mid > best) { best = mid; bestIdx = s; }
+        }
+        maxMidSum += w * best;
+        slotMax[bestIdx] += w;
+      }
+    }
+  }
+  if (totalW <= 0) return null;
+  var slots = [];
+  for (s = 0; s < 12; s++) {
+    slots.push({
+      min: acc[s].min, max: acc[s].max,
+      exp: prices[s] != null ? prices[s] : acc[s].mid / acc[s].w,
+      pBest: slotMax[s] / totalW,
+      known: prices[s] != null
+    });
+  }
+  var pat = patW.map(function (x) { return x / totalW; });
+  return { pat: pat, slots: slots, expMax: maxMidSum / totalW, baseExp: baseSum / totalW, fudge: fudge, scen: scen };
+}
+
+// 来週予測: 今週パターン確率から遷移させ、基準値100で各パターンを混合
+function nextWeek(patThis) {
+  var pn = [0, 0, 0, 0], q, p;
+  for (p = 0; p < 4; p++) for (q = 0; q < 4; q++) pn[q] += patThis[p] * TRANSITION[p][q];
+  var slots = [], s;
+  for (s = 0; s < 12; s++) slots.push({ min: 1e9, max: -1e9, exp: 0 });
+  var maxExp = 0;
+  var perPatMax = [];
+  for (q = 0; q < 4; q++) {
+    var V = variants(q, 100), sum = [], pm = 0;
+    for (s = 0; s < 12; s++) sum.push(0);
+    V.forEach(function (vv) {
+      var best = 0;
+      vv.slots.forEach(function (r, i) {
+        var m = (r.min + r.max) / 2; sum[i] += m * vv.w;
+        if (m > best) best = m;
+        if (pn[q] > 0.0001) {
+          // 買値90〜110の幅を反映
+          var lo = fl(r.min * 0.9), hi = ce(r.max * 1.1);
+          if (lo < slots[i].min) slots[i].min = lo;
+          if (hi > slots[i].max) slots[i].max = hi;
+        }
+      });
+      pm += best * vv.w;
+    });
+    perPatMax.push(pm);
+    for (s = 0; s < 12; s++) slots[s].exp += pn[q] * sum[s];
+    maxExp += pn[q] * pm;
+  }
+  return { pat: pn, slots: slots, expMax: maxExp, perPatMax: perPatMax };
+}
+
+// 解析を許容誤差を広げながら試す
+function predict(buy, prices, prevPattern) {
+  for (var f = 0; f <= 6; f++) {
+    var r = analyze(buy, prices, prevPattern, f);
+    if (r) { r.next = nextWeek(r.pat); return r; }
+  }
+  return null;
+}
+
+
+// ---- 利確目安(最適停止のシミュレーション) ----
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// 来週用シナリオ(買値100固定、パターン確率で混合)
+function nextScenarios(patNext) {
+  var out = [];
+  for (var q = 0; q < 4; q++) {
+    var V = variants(q, 100);
+    V.forEach(function (vv) { out.push({ slots: vv.slots, w: patNext[q] * vv.w }); });
+  }
+  return out;
+}
+
+// 事後分布から価格推移をM通り生成し、後ろ向きに「今売る vs 待つ」の境界価格を求める。
+// 戻り値: thr[t]=この価格以上なら売る(-Infinity=売り切り / Infinity=売らない), pSell[t]=目安どおりにここで売る確率,
+//         expPayoff=目安に従った場合の期待売値, now={slot,price,cont}=最後に入力した時間帯での判断
+function sampleTrajectories(scen, prices, M, seed) {
+  var rnd = mulberry32(seed), n = scen.length, i, t, m;
+  var cum = new Float64Array(n), tot = 0;
+  for (i = 0; i < n; i++) { tot += scen[i].w; cum[i] = tot; }
+  var X = [];
+  for (t = 0; t < 12; t++) X.push(new Float64Array(M));
+  for (m = 0; m < M; m++) {
+    var u = rnd() * tot, lo = 0, hi = n - 1;
+    while (lo < hi) { var mid = (lo + hi) >> 1; if (cum[mid] >= u) hi = mid; else lo = mid + 1; }
+    var sl = scen[lo].slots;
+    for (t = 0; t < 12; t++) {
+      if (prices[t] != null) X[t][m] = prices[t];
+      else { var r = sl[t]; X[t][m] = Math.max(0, r.min + Math.floor(rnd() * (r.max - r.min + 1))); }
+    }
+  }
+  return X;
+}
+
+// 目安の基準(価値の測り方)。
+//  mean: 平均売値を最大化 / log: 毎週全額再投資の長期の増え方(対数)を最大化
+//  cautious: 損を少し避ける(リスク回避度2) / lossaverse: 買値を割る損を、得の3倍重く見る
+var MODES = { mean: 0, log: 1, cautious: 2, lossaverse: 3, cap15: 4, cap20: 5, cap30: 6 };
+function makeUtil(mode, ref) {
+  var r = ref || 100;
+  if (mode === 'log') return { U: function (x) { return Math.log(Math.max(1, x)); }, inv: function (u) { return Math.exp(u); } };
+  if (mode === 'cap15' || mode === 'cap20' || mode === 'cap30') {
+    // 買値の○倍まで売れれば十分、それ以上は欲張らない(上限付きの価値)
+    var cap = (mode === 'cap15' ? 1.5 : (mode === 'cap20' ? 2.0 : 3.0)) * r;
+    return { U: function (x) { return Math.min(x, cap); }, inv: function (u) { return u; } };
+  }
+  if (mode === 'cautious') return { U: function (x) { return -1 / Math.max(1, x); }, inv: function (u) { return -1 / u; } };
+  if (mode === 'lossaverse') {
+    var L = 2; // 買値未満では傾きが 1+L=3
+    return {
+      U: function (x) { return x >= r ? x : x - L * (r - x); },
+      inv: function (u) { return u >= r ? u : (u + L * r) / (1 + L); }
+    };
+  }
+  return { U: function (x) { return x; }, inv: function (u) { return u; } };
+}
+
+function policy(scen, prices, Mopt, seedOpt, mode, ref, noExact) {
+  var M = Mopt || 6000, t, m, i;
+  if (mode === true) mode = 'log';
+  var ut = makeUtil(mode, ref), U = ut.U;
+  var X = sampleTrajectories(scen, prices, M, seedOpt || 20241122);
+  var lastKnown = -1;
+  for (t = 0; t < 12; t++) if (prices[t] != null) lastKnown = t;
+  var t0 = lastKnown + 1;
+  var thr = [], pSell = [];
+  for (t = 0; t < 12; t++) { thr.push(null); pSell.push(0); }
+  if (t0 > 11) return { thr: thr, pSell: pSell, expPayoff: null, now: lastKnown >= 0 ? { slot: lastKnown, price: prices[lastKnown], cont: 0 } : null };
+
+  var V = new Float64Array(M), sellAt = new Int8Array(M), sp = new Float64Array(M);
+  for (m = 0; m < M; m++) { V[m] = U(X[11][m]); sellAt[m] = 11; sp[m] = X[11][m]; }
+  thr[11] = -Infinity;
+  // idxs の価格推移について、「今売る」と「待つ」の期待値が等しくなる境界価格を求める
+  function boundary(idxs, xs, hw) {
+    var n2 = idxs.length, ord = idxs.slice(), i2;
+    ord.sort(function (a, b) { return xs[a] - xs[b]; });
+    var pre = new Float64Array(n2 + 1);
+    for (i2 = 0; i2 < n2; i2++) pre[i2 + 1] = pre[i2] + V[ord[i2]];
+    // 「待つ」の価値は、同じくらいの価格(±W円)のサンプルで平均して求める。件数が少ない所だけ件数で広げる。
+    var W = 2, minCnt = Math.max(40, Math.floor(n2 * 0.01)), lo = 0, hi = 0, lastBad = -1;
+    for (i2 = 0; i2 < n2; i2++) {
+      var xv = xs[ord[i2]];
+      while (xs[ord[lo]] < xv - W) lo++;
+      if (hi < i2) hi = i2;
+      while (hi + 1 < n2 && xs[ord[hi + 1]] <= xv + W) hi++;
+      var a2 = lo, b2 = hi;
+      if (b2 - a2 + 1 < minCnt) {
+        var need = minCnt - (b2 - a2 + 1), left = Math.min(a2, Math.ceil(need / 2));
+        a2 -= left; b2 = Math.min(n2 - 1, b2 + (need - left));
+        if (b2 - a2 + 1 < minCnt) a2 = Math.max(0, b2 - minCnt + 1);
+      }
+      var sm = (pre[b2 + 1] - pre[a2]) / (b2 - a2 + 1);
+      if (sm > U(xv)) lastBad = i2;
+    }
+    if (lastBad < 0) return xs[ord[0]];
+    if (lastBad >= n2 - 1) return Infinity;
+    return xs[ord[lastBad + 1]];
+  }
+  // 次に決める枠だけは、「その枠の価格がxだったら」と仮定して全体を計算し直し、売る/待つが釣り合う価格を求める。
+  // (将来の判断も、入力済みの履歴をすべて使った状態で評価できる)
+  function exactAt(t) {
+    var mn = Infinity, mx = -Infinity;
+    scen.forEach(function (s) { var r = s.slots[t]; if (r.min < mn) mn = r.min; if (r.max > mx) mx = r.max; });
+    if (!(mx >= mn)) return null;
+    var Me = Math.min(M, 1200);
+    function waitBetter(x) {
+      var sc2 = [];
+      for (var k = 0; k < scen.length; k++) {
+        var r = scen[k].slots[t];
+        if (x >= r.min && x <= r.max) sc2.push({ slots: scen[k].slots, w: scen[k].w / (r.max - r.min + 1) });
+      }
+      if (!sc2.length) return null;
+      var pr = prices.slice(); pr[t] = x;
+      var p2 = policy(sc2, pr, Me, 777 + t, mode, ref, true);
+      return p2.now && p2.now.cont > x;
+    }
+    var st = Math.max(1, Math.floor((mx - mn) / 40)), lastWait = null, nextX = null, x, w;
+    for (x = mn; x <= mx; x += st) {
+      w = waitBetter(x);
+      if (w === null) continue;
+      if (w) { lastWait = x; nextX = null; } else if (nextX === null) nextX = x;
+    }
+    if (lastWait === null) return mn;
+    if (nextX === null) return Infinity;
+    for (x = lastWait + 1; x < nextX; x++) {            // 粗い刻みの間を1ベル刻みで詰める
+      w = waitBetter(x);
+      if (w === false) return x;
+    }
+    return nextX;
+  }
+  var NB = 5, all = new Array(M);
+  for (m = 0; m < M; m++) all[m] = m;
+  var thrM = new Float64Array(M);
+  var rule = [];
+  for (t = 10; t >= t0; t--) {
+    var xs = X[t], dispTh;
+    if (prices[t] != null) {
+      rule[t] = { cuts: [], ths: [] };
+      var s0 = 0; for (m = 0; m < M; m++) s0 += V[m];
+      dispTh = ut.inv(s0 / M);
+      for (m = 0; m < M; m++) thrM[m] = dispTh;
+    } else {
+      // 直前の時間帯の価格も判定に使う(直前が未確定なら5段階に分けて条件付け)
+      var groups;
+      if (t === 0 || prices[t - 1] != null) groups = [all];
+      else {
+        var po = all.slice(), pv = X[t - 1];
+        po.sort(function (a, b) { return pv[a] - pv[b]; });
+        groups = [];
+        for (var gi = 0; gi < NB; gi++) groups.push(po.slice(Math.floor(gi * M / NB), Math.floor((gi + 1) * M / NB)));
+      }
+      var items = [], rr = { cuts: [], ths: [] };
+      if (!noExact && t === t0 && groups.length === 1) {
+        var ex = exactAt(t);
+        if (ex !== null) {
+          for (m = 0; m < M; m++) thrM[m] = ex;
+          rule[t] = { cuts: [], ths: [ex] };
+          dispTh = ex;
+          thr[t] = dispTh;
+          for (m = 0; m < M; m++) if (xs[m] >= thrM[m]) { V[m] = U(xs[m]); sellAt[m] = t; sp[m] = xs[m]; }
+          continue;
+        }
+      }
+      groups.forEach(function (g, gidx) {
+        var hw = g.length === M ? Math.max(150, Math.floor(M * 0.03)) : Math.max(60, Math.floor(g.length * 0.06));
+        var th = boundary(g, xs, hw);
+        for (var k = 0; k < g.length; k++) thrM[g[k]] = th;
+        items.push({ th: th, w: g.length / M });
+        rr.ths.push(th);
+        if (groups.length > 1 && gidx > 0) rr.cuts.push(X[t - 1][g[0]]);
+      });
+      rule[t] = rr;
+      items.sort(function (a, b) { return a.th - b.th; });
+      var cw = 0; dispTh = Infinity;
+      for (i = 0; i < items.length; i++) { cw += items[i].w; if (cw >= 0.5) { dispTh = items[i].th; break; } }
+    }
+    thr[t] = dispTh;
+    for (m = 0; m < M; m++) if (xs[m] >= thrM[m]) { V[m] = U(xs[m]); sellAt[m] = t; sp[m] = xs[m]; }
+  }
+  var sum = 0, sumLog = 0, sv = 0, nLoss = 0, rf = ref || 100;
+  for (m = 0; m < M; m++) { sum += sp[m]; sumLog += Math.log(Math.max(1, sp[m])); sv += V[m]; pSell[sellAt[m]] += 1 / M; if (sp[m] < rf) nLoss++; }
+  var now = null;
+  if (lastKnown >= 0) now = { slot: lastKnown, price: prices[lastKnown], cont: ut.inv(sv / M) };
+  return { thr: thr, pSell: pSell, expPayoff: sum / M, geoPayoff: Math.exp(sumLog / M), pLoss: nLoss / M, now: now, t0: t0, rule: rule };
+}
+
+if (typeof module !== 'undefined') module.exports = { MODES: MODES, sampleTrajectories: sampleTrajectories, policy: policy, nextScenarios: nextScenarios, predict: predict, analyze: analyze, nextWeek: nextWeek, variants: variants };
+
+</script>
+<script>
+(function () {
+  var DAYS = ['月', '火', '水', '木', '金', '土'];
+  var COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
+  var $ = function (id) { return document.getElementById(id); };
+  var SLOT_LABEL = [];
+  DAYS.forEach(function (d) { SLOT_LABEL.push(d + '午前'); SLOT_LABEL.push(d + '午後'); });
+  var BASIS_NOTE = {
+    log: '複利重視: 毎週ベルを全額つぎ込んで増やす場合に、長期でいちばん増える基準です。平均重視とほぼ同じ結果になります。',
+    mean: '平均重視: 1週あたりの平均売値を最大にします。複利重視とほぼ同じ結果になります。',
+    cap15: '1.5倍で満足: 買値の1.5倍に届いたら、それ以上は欲張らず売ります。跳ね大型の週の取りこぼしが増え、平均売値は4分の1ほど下がります(シミュレーションで1.90倍から1.44倍)。'
+  };
+  var basis = 'log';
+  try { var sb = localStorage.getItem('kabu-basis'); if (sb && BASIS_NOTE[sb]) basis = sb; } catch (e) {}
+
+  // 入力欄: 列=曜日、行=午前/午後
+  var h = '<div></div>';
+  DAYS.forEach(function (d) { h += '<div class="h">' + d + '</div>'; });
+  for (var k = 0; k < 2; k++) {
+    h += '<div class="k">' + (k ? '午後' : '午前') + '</div>';
+    for (var d = 0; d < 6; d++) {
+      h += '<input type="number" inputmode="numeric" min="1" max="999" id="p' + (d * 2 + k) + '" aria-label="' + DAYS[d] + '曜 ' + (k ? '午後' : '午前') + '">';
+    }
+  }
+  $('grid').innerHTML = h;
+
+  function num(el) {
+    var v = el.value.trim();
+    if (v === '') return null;
+    var n = parseInt(v, 10);
+    return isNaN(n) ? null : n;
+  }
+  function readInputs() {
+    var prices = [];
+    for (var i = 0; i < 12; i++) prices.push(num($('p' + i)));
+    return { buy: num($('buy')), prices: prices, prev: parseInt($('prev').value, 10) };
+  }
+  function writeInputs(d) {
+    $('buy').value = d.buy == null ? '' : d.buy;
+    $('prev').value = String(d.prev);
+    d.prices.forEach(function (p, i) { $('p' + i).value = p == null ? '' : p; });
+  }
+  // ---- 週ごとの保存(日曜の日付をキーに、直近3週分) ----
+  var MAXW = 3, store = { cur: null, weeks: {} };
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  function parseYmd(t) { var a = t.split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); }
+  function sundayOf(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - x.getDay()); return ymd(x); }
+  function addDays(t, n) { var d = parseYmd(t); d.setDate(d.getDate() + n); return ymd(d); }
+  function emptyWeek(prev) { return { buy: null, prices: new Array(12).fill(null), prev: prev }; }
+  function persist(touch) {
+    if (touch) store.t = Date.now();            // 内容を変えたときだけ更新時刻を進める(同期の新旧比較用)
+    try { localStorage.setItem('kabu-weeks', JSON.stringify(store)); } catch (e) {}
+    if (touch && window.__kabuSyncSoon) window.__kabuSyncSoon();
+  }
+  function dates() { return Object.keys(store.weeks).sort(); }
+  function save() {
+    if (!store.cur) return;
+    var d = readInputs(), old = store.weeks[store.cur];
+    if ($('prev').disabled) d.prev = old && old.prev != null ? old.prev : -1;   // 自動選択中は、手動の選択値を残す
+    store.weeks[store.cur] = d; persist(true);
+  }
+  function trim(keep) {          // 4週目に進んだら、いちばん古い週を消す
+    var ds = dates();
+    while (ds.length > MAXW) { delete store.weeks[ds[0] === keep ? ds[1] : ds[0]]; ds = dates(); }
+  }
+  function loadStore() {
+    try {
+      var s = JSON.parse(localStorage.getItem('kabu-weeks') || 'null');
+      if (s && s.weeks && typeof s.weeks === 'object') { store = s; return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  function pct(x) { return (x * 100 >= 10 ? Math.round(x * 100) : (x * 100).toFixed(1)) + '%'; }
+  function r0(x) { return Math.round(x); }
+  function argmax(a) { var b = 0; a.forEach(function (v, i) { if (v > a[b]) b = i; }); return b; }
+
+  function patBars(el, pat) {
+    var top = argmax(pat), h = '';
+    for (var i = 0; i < 4; i++) {
+      h += '<div class="pat' + (i === top ? ' top' : '') + '"><div class="t"><span>' + PATTERN_NAMES[i] + '</span><b>' + pct(pat[i]) + '</b></div>' +
+        '<div class="bar"><i style="width:' + (pat[i] * 100) + '%;background:' + COLORS[i] + '"></i></div></div>';
+    }
+    el.innerHTML = h;
+  }
+
+  function drawChart(box, slots, opts) {
+    var W = 640, H = 220, L = 34, R = 8, T = 10, B = 24;
+    var yMax = 0, expTop = 0;
+    slots.forEach(function (s) { yMax = Math.max(yMax, s.max); expTop = Math.max(expTop, s.exp, s.known ? s.max : 0); });
+    var cap = Math.max(160, Math.ceil(Math.min(yMax, Math.max(expTop * 1.5, 250)) / 50) * 50);
+    var x = function (i) { return L + (W - L - R) * (i + 0.5) / 12; };
+    var y = function (v) { return T + (H - T - B) * (1 - Math.min(v, cap) / cap); };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + opts.label + '">';
+    var step = cap <= 200 ? 50 : (cap <= 400 ? 100 : 200);
+    for (var g = 0; g <= cap; g += step) {
+      svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="var(--line)"/>';
+      svg += '<text x="' + (L - 5) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + g + '</text>';
+    }
+    if (opts.buy) {
+      svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(opts.buy) + '" y2="' + y(opts.buy) + '" stroke="var(--ink-3)" stroke-dasharray="4 4"/>';
+      svg += '<text x="' + (W - R) + '" y="' + (y(opts.buy) - 4) + '" text-anchor="end">買値 ' + opts.buy + '</text>';
+    }
+    var top = [], bot = [];
+    slots.forEach(function (s, i) { top.push(x(i) + ',' + y(s.max)); bot.unshift(x(i) + ',' + y(s.min)); });
+    svg += '<polygon points="' + top.join(' ') + ' ' + bot.join(' ') + '" fill="var(--accent-soft)"/>';
+    svg += '<polyline points="' + top.join(' ') + '" fill="none" stroke="var(--accent)" stroke-opacity=".45"/>';
+    svg += '<polyline points="' + slots.map(function (s, i) { return x(i) + ',' + y(s.min); }).join(' ') + '" fill="none" stroke="var(--accent)" stroke-opacity=".45"/>';
+    svg += '<polyline points="' + slots.map(function (s, i) { return x(i) + ',' + y(s.exp); }).join(' ') + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    slots.forEach(function (s, i) {
+      if (s.known) svg += '<circle cx="' + x(i) + '" cy="' + y(s.exp) + '" r="5" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/>';
+    });
+    for (var d = 0; d < 6; d++) {
+      svg += '<text x="' + ((x(d * 2) + x(d * 2 + 1)) / 2) + '" y="' + (H - 7) + '" text-anchor="middle">' + DAYS[d] + '</text>';
+      if (d > 0) {
+        var mx = (x(d * 2 - 1) + x(d * 2)) / 2;
+        svg += '<line x1="' + mx + '" x2="' + mx + '" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--line)" stroke-dasharray="2 4"/>';
+      }
+    }
+    svg += '<line class="cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--ink-3)" style="display:none"/>';
+    svg += '</svg><div class="tip"></div>';
+    box.innerHTML = svg;
+
+    var tip = box.querySelector('.tip'), cross = box.querySelector('.cross'), el = box.querySelector('svg');
+    function move(ev) {
+      var rect = el.getBoundingClientRect();
+      var px = (ev.clientX - rect.left) / rect.width * W;
+      var i = Math.max(0, Math.min(11, Math.floor((px - L) / ((W - L - R) / 12))));
+      var s = slots[i];
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.style.display = '';
+      tip.innerHTML = '<b>' + SLOT_LABEL[i] + '</b><br>' +
+        (s.known ? '入力値 <b>' + s.exp + '</b>' : '期待値 <b>' + r0(s.exp) + '</b><br>範囲 ' + s.min + ' 〜 ' + s.max);
+      tip.style.display = 'block';
+      var tx = x(i) / W * rect.width;
+      tip.style.left = Math.min(Math.max(tx - tip.offsetWidth / 2, 0), rect.width - tip.offsetWidth) + 'px';
+      tip.style.top = '2px';
+    }
+    function leave() { tip.style.display = 'none'; cross.style.display = 'none'; }
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerdown', move);
+    el.addEventListener('pointerleave', leave);
+  }
+
+  // 列=曜日、行=午前/午後の表。mode: target=利確目安 / price=売値の期待値
+  var tmode = 'target';
+  function sgn(n) { return (n > 0 ? '+' : (n < 0 ? '\u2212' : '\u00b1')) + Math.abs(n); }
+  function drawTable(el, slots, showBest, buy, pol) {
+    var bestIdx = -1, bp = 0;
+    if (showBest) slots.forEach(function (s, i) { if (!s.known && s.pBest > bp) { bp = s.pBest; bestIdx = i; } });
+    var tg = tmode === 'target';
+    var h = '<thead><tr><th class="rh"></th>';
+    DAYS.forEach(function (d) { h += '<th>' + d + '</th>'; });
+    h += '</tr></thead><tbody>';
+    for (var k = 0; k < 2; k++) {
+      h += '<tr><th class="rh">' + (k ? '午後' : '午前') + '</th>';
+      for (var d = 0; d < 6; d++) {
+        var i = d * 2 + k, s = slots[i];
+        var cls = (i === bestIdx ? 'best ' : '') + (s.known ? 'known' : '');
+        var main, sub;
+        if (tg) {
+          var th = pol && pol.thr[i];
+          if (s.known) { main = r0(s.exp); sub = '<span class="r">入力済み</span>'; }
+          else if (th == null) { main = '-'; sub = ''; }
+          else if (th === -Infinity) { main = '売り切り'; sub = '<span class="r">最終枠・売る</span>'; }
+          else if (th === Infinity) { main = '待つ'; sub = '<span class="r">ここでは売らない</span>'; }
+          else {
+            var tc = Math.ceil(th), tr = Math.round((tc / buy - 1) * 100);
+            main = '\u2265' + tc;
+            sub = '<span class="r">' + sgn(tr) + '%' + (tc < buy ? ' 損切' : '') + '</span>' +
+              (pol.pSell[i] >= 0.005 ? '<span class="r">売却 ' + pct(pol.pSell[i]) + '</span>' : '');
+          }
+        } else {
+          main = r0(s.exp);
+          sub = s.known ? '' : '<span class="r">' + s.min + '〜' + s.max + '</span>';
+        }
+        h += '<td class="' + cls + '"><span class="e">' + main + '</span>' + sub +
+          (showBest && !tg && !s.known && s.pBest >= 0.05 ? '<span class="r">最高 ' + pct(s.pBest) + '</span>' : '') + '</td>';
+      }
+      h += '</tr>';
+    }
+    el.innerHTML = h + '</tbody>';
+  }
+
+  function pf_hint(buy, used) {
+    if (tmode === 'target') return '価格以上なら売り、未満なら次へ。%は' + (buy ? '買値' + buy : '買値' + used + '(推定)') + '比、売却=ここで売る確率。2つ先以降は直前の価格で変わるので、出るたびに入力してください';
+    if (tmode === 'price') return '上段は売値の期待値(平均)、下段はとりうる範囲。「最高」はその枠が週内で最高値になる確率';
+    return '';
+  }
+  function tile(k, big, s) { return '<div class="tile"><div class="k">' + k + '</div><div class="big">' + big + '</div><div class="s">' + s + '</div></div>'; }
+
+  var lastResult = null;
+  function render() {
+    var d = readInputs();
+    var msg = $('msg'); msg.innerHTML = ''; $('conf').innerHTML = '';
+    var bad = null;
+    if (d.buy != null && (d.buy < 90 || d.buy > 110)) bad = '買値は90〜110の範囲で入力してください。';
+    if (!bad) {
+      for (var i = 0; i < 12; i++) if (d.prices[i] != null && (d.prices[i] < 1 || d.prices[i] > 999)) { bad = SLOT_LABEL[i] + 'の価格が範囲外です(1〜999)。'; break; }
+    }
+    var r = bad ? null : predict(d.buy, d.prices, d.prev);
+    lastResult = r;
+    $('panel1').style.opacity = r ? '' : '0.3'; $('panel2').style.opacity = r ? '' : '0.3';
+    if (!r) {
+      msg.innerHTML = '<div class="note bad">' + (bad || '入力した価格がどのパターンにも当てはまりません。入力ミスや、午前/午後の入れ違いがないか確認してください。') + '</div>';
+      return;
+    }
+    if (r.fudge > 0) msg.innerHTML = '<div class="note warn">入力が理論上の範囲から少し外れています(±' + r.fudge + 'ベルまで許容して計算)。入力ミスがないか確認してください。</div>';
+
+    var ctop = argmax(r.pat);
+    if (r.pat[ctop] >= 0.995) $('conf').innerHTML = '<div class="note ok">\u2714 この週のパターン確定: ' + PATTERN_NAMES[ctop] + '</div>';
+    patBars($('pats'), r.pat);
+    var known = r.slots.filter(function (s) { return s.known; }).length;
+    var top = argmax(r.pat);
+    var bu = d.buy || Math.round(r.baseExp);
+    var pol = policy(r.scen, d.prices, null, null, basis, bu);
+    var t = '';
+    if (pol.expPayoff != null) {
+      t += tile('目安どおりに売った期待売値', r0(pol.expPayoff), '買値比 ' + sgn(Math.round((pol.expPayoff / bu - 1) * 100)) + '%' + (d.buy ? '' : '(買値を' + bu + 'と推定)'));
+      t += tile('1週あたりの増え方', '\u00d7' + (pol.geoPayoff / bu).toFixed(2), '複利換算(毎週全額再投資)');
+      t += tile('買値割れの確率', pct(pol.pLoss), '目安どおりに売った場合');
+    }
+    if (known < 12) {
+      var cand = r.slots.map(function (s, i) { return { s: s, i: i }; }).filter(function (o) { return !o.s.known; })
+        .sort(function (a, b) { return b.s.pBest - a.s.pBest; })[0];
+      t += tile('最高値になりやすい時間', SLOT_LABEL[cand.i], '可能性 ' + pct(cand.s.pBest));
+    }
+    if (pol.now) {
+      var sellNow = pol.now.price >= pol.now.cont;
+      t += tile(SLOT_LABEL[pol.now.slot] + 'の判断(' + pol.now.price + ')', sellNow ? '売り時' : 'まだ待つ', '待つ場合の価値 ' + r0(pol.now.cont));
+    }
+    $('tiles').innerHTML = t;
+    drawChart($('cb1'), r.slots, { label: 'この週のカブ価予想グラフ', buy: d.buy });
+    var buyUsed = d.buy || Math.round(r.baseExp);
+    drawTable($('tb1'), r.slots, true, buyUsed, pol);
+    $('hint1').textContent = pf_hint(d.buy, buyUsed);
+
+    var n = r.next;
+    patBars($('pats2'), n.pat);
+    var ntop = argmax(n.pat);
+    var pol2 = policy(nextScenarios(n.pat), new Array(12).fill(null), null, null, basis, 100);
+    $('tiles2').innerHTML = tile('目安どおりに売った期待売値', r0(pol2.expPayoff), '買値100比 ' + sgn(Math.round((pol2.expPayoff / 100 - 1) * 100)) + '%') + tile('1週あたりの増え方', '\u00d7' + (pol2.geoPayoff / 100).toFixed(2), '複利換算(毎週全額再投資)') + tile('買値割れの確率', pct(pol2.pLoss), '目安どおりに売った場合');
+    var ns = n.slots.map(function (s) { return { min: s.min, max: s.max, exp: s.exp, known: false, pBest: 0 }; });
+    drawChart($('cb2'), ns, { label: '次の週のカブ価予想グラフ', buy: 100 });
+    drawTable($('tb2'), ns, false, 100, pol2);
+    $('hint2').textContent = tmode === 'price' ? '上段は売値の期待値(平均)、下段はとりうる範囲。「最高」はその枠が週内で最高値になる確率' : '価格以上なら売り、未満なら次へ。%は買値100比、売却=ここで売る確率。直前の価格で変わります';
+  }
+
+  // 利確の基準(両タブの選択を同期)
+  function syncBasis() {
+    document.querySelectorAll('.basisSel').forEach(function (x) { x.value = basis; });
+    document.querySelectorAll('.modenote').forEach(function (x) { x.textContent = BASIS_NOTE[basis]; });
+  }
+  syncBasis();
+  document.querySelectorAll('.basisSel').forEach(function (sel) {
+    sel.addEventListener('change', function () {
+      basis = sel.value; syncBasis();
+      try { localStorage.setItem('kabu-basis', basis); } catch (e) {}
+      render();
+    });
+  });
+
+  // 表の表示切替(両タブで共通)
+  document.querySelectorAll('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      tmode = b.getAttribute('data-mode');
+      document.querySelectorAll('.seg button').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-mode') === tmode); });
+      render();
+    });
+  });
+
+  // タブ
+  function showTab(n) {
+    $('panel1').hidden = n !== 1; $('panel2').hidden = n !== 2;
+    $('tab1').setAttribute('aria-selected', n === 1); $('tab2').setAttribute('aria-selected', n === 2);
+  }
+  $('tab1').addEventListener('click', function () { showTab(1); });
+  $('tab2').addEventListener('click', function () { showTab(2); });
+
+  // 前の週・次の週
+  function hasPrices(w) { return !!w && w.prices.some(function (p) { return p != null; }); }
+  function autoPrev(date) {                // 7日前の週の入力値でパターンが確定していれば、そのパターン番号
+    var pd = addDays(date, -7), pw = store.weeks[pd];
+    if (!hasPrices(pw)) return null;
+    var r = predict(pw.buy, pw.prices, effPrev(pd));
+    if (!r) return null;
+    var top = argmax(r.pat);
+    return r.pat[top] >= 0.995 ? top : null;
+  }
+  function effPrev(date) {
+    var a = autoPrev(date);
+    if (a != null) return a;
+    var w = store.weeks[date];
+    return w && w.prev != null ? w.prev : -1;
+  }
+  function syncPrev() {
+    var c = store.cur, a = autoPrev(c), sel = $('prev'), tag = $('prevtag');
+    if (a != null) {
+      sel.value = String(a); sel.disabled = true;
+      tag.textContent = '先週入力値より確定'; tag.className = 'ptag auto';
+    } else {
+      var w = store.weeks[c];
+      sel.value = String(w && w.prev != null ? w.prev : -1); sel.disabled = false;
+      var manual = parseInt(sel.value, 10) >= 0;
+      tag.textContent = manual ? '手動選択中' : ''; tag.className = 'ptag manual';
+    }
+  }
+  function updateNav() {
+    var c = store.cur, real = sundayOf(new Date()), d = parseYmd(c);
+    $('wdate').textContent = (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '/' : '') + (d.getMonth() + 1) + '/' + d.getDate() + '(日)の週';
+    var tag = '';
+    if (c === real) tag = '今週'; else if (c === addDays(real, -7)) tag = '先週'; else if (c === addDays(real, 7)) tag = '来週';
+    else if (c < real) tag = Math.round((parseYmd(real) - d) / 604800000) + '週前';
+    $('wtag').textContent = tag;
+    function md(t) { var x = parseYmd(t); return (x.getMonth() + 1) + '/' + x.getDate() + '(日)の週'; }
+    $('cap1').textContent = md(c) + 'のパターン予想';
+    $('cap2').textContent = md(addDays(c, 7)) + 'のパターン予想';
+    $('wprev').disabled = !dates().some(function (x) { return x < c; });
+    $('wnext').disabled = c >= addDays(real, 7);      // 進めるのは「実際の来週」まで
+  }
+  function openWeek(date) {
+    if (!store.weeks[date]) { store.weeks[date] = emptyWeek(-1); trim(date); }
+    store.cur = date; persist();
+    writeInputs(store.weeks[date]);
+    $('adv').innerHTML = '';
+    syncPrev(); updateNav(); showTab(1); render();
+  }
+  function gotoWeek(date) { save(); var had = !!store.weeks[date]; openWeek(date); if (!had) persist(true); }
+  $('wnext').addEventListener('click', function () {
+    var nx = addDays(store.cur, 7);
+    if (nx > addDays(sundayOf(new Date()), 7)) return;   // 現在日時の来週より先には進めない
+    gotoWeek(nx);
+  });
+  $('wprev').addEventListener('click', function () {
+    var c = store.cur, ds = dates().filter(function (x) { return x < c; });
+    if (ds.length) gotoWeek(ds[ds.length - 1]);
+  });
+  var timer;
+  function onInput() { $('adv').innerHTML = ''; save(); clearTimeout(timer); timer = setTimeout(render, 350); }
+  $('buy').addEventListener('input', onInput);
+  $('prev').addEventListener('change', function () {
+    var manual = parseInt($('prev').value, 10) >= 0;
+    $('prevtag').textContent = manual ? '手動選択中' : ''; $('prevtag').className = 'ptag manual';
+    onInput();
+  });
+  for (var i = 0; i < 12; i++) $('p' + i).addEventListener('input', onInput);
+  // ---- 自動バックアップ(GitHub Gist) ----
+  var GH = { base: window.KABU_API_BASE || 'https://api.github.com', file: 'kabu-yosou-data.json' };
+  var sync = { token: null, gist: null, busy: false, dirty: false, timer: null };
+  try { sync.token = localStorage.getItem('kabu-gh') || null; sync.gist = localStorage.getItem('kabu-gh-gist') || null; } catch (e) {}
+  function setStat(txt, cls) { var el = $('syncStat'); el.textContent = txt; el.className = 'syncstat' + (cls ? ' ' + cls : ''); }
+  function showSync() { $('syncOff').hidden = !!sync.token; $('syncOn').hidden = !sync.token; if (!sync.token) setStat('未設定: いまは、この端末のブラウザだけに保存しています。'); }
+  function hm() { var d = new Date(); return d.getHours() + ':' + two(d.getMinutes()); }
+  function ghFetch(path, opt) {
+    opt = opt || {};
+    var h = { 'Authorization': 'Bearer ' + sync.token, 'Accept': 'application/vnd.github+json' };
+    if (opt.body) h['Content-Type'] = 'application/json';
+    return fetch(GH.base + path, { method: opt.method || 'GET', headers: h, body: opt.body }).then(function (r) {
+      if (!r.ok) { var e = new Error('http'); e.code = r.status; throw e; }
+      return r.json();
+    });
+  }
+  function hasData() { return Object.keys(store.weeks).some(function (k) { var w = store.weeks[k]; return w.buy != null || hasPrices(w); }); }
+  function handleErr(e) {
+    if (e && e.code === 401) setStat('トークンが無効か、期限切れです。設定し直してください。', 'bad');
+    else if (e && e.code === 403) setStat('GitHubに一時的に断られました(回数制限など)。あとで再試行します。', 'bad');
+    else if (e && e.code) setStat('バックアップに失敗しました(エラー ' + e.code + ')。次の入力で再試行します。', 'bad');
+    else setStat('通信できませんでした。通信できるときに自動で再試行します。', 'bad');
+  }
+  function findGist(page) {
+    return ghFetch('/gists?per_page=100&page=' + page).then(function (list) {
+      for (var i = 0; i < list.length; i++) if (list[i].files && list[i].files[GH.file]) return list[i];
+      return (list.length === 100 && page < 5) ? findGist(page + 1) : null;
+    });
+  }
+  function rememberGist(id) { sync.gist = id; try { localStorage.setItem('kabu-gh-gist', id); } catch (e) {} }
+  function push() {
+    if (!sync.token) return Promise.resolve();
+    if (sync.busy) { sync.dirty = true; return Promise.resolve(); }
+    sync.busy = true;
+    var files = {}; files[GH.file] = { content: JSON.stringify({ v: 2, t: store.t || Date.now(), weeks: store.weeks }) };
+    var body = JSON.stringify({ description: 'カブ価予想のバックアップ', public: false, files: files });
+    var req = sync.gist ? ghFetch('/gists/' + sync.gist, { method: 'PATCH', body: body }) : ghFetch('/gists', { method: 'POST', body: body });
+    return req.then(function (g) { rememberGist(g.id); setStat('自動バックアップ中: ' + hm() + ' に保存しました', 'ok'); })
+      .catch(function (e) {
+        if (e && e.code === 404 && sync.gist) { sync.gist = null; try { localStorage.removeItem('kabu-gh-gist'); } catch (x) {} sync.dirty = true; return; }
+        handleErr(e);
+      })
+      .then(function () { sync.busy = false; if (sync.dirty) { sync.dirty = false; return push(); } });
+  }
+  function applyRemote(rd) {
+    store = { cur: null, weeks: rd.weeks, t: rd.t };
+    persist(false);
+    openWeek(sundayOf(new Date()));
+    setStat('バックアップから読み込みました(' + hm() + ')', 'ok');
+  }
+  function pull() {
+    if (!sync.token) return Promise.resolve();
+    setStat('同期中…');
+    var getId = sync.gist ? Promise.resolve(sync.gist) : findGist(1).then(function (g) { if (g) rememberGist(g.id); return g ? g.id : null; });
+    return getId.then(function (id) {
+      if (!id) return push();
+      return ghFetch('/gists/' + id).then(function (g) {
+        var f = g.files && g.files[GH.file], rd = null;
+        try { rd = JSON.parse(f.content); } catch (e) {}
+        var lt = hasData() ? (store.t || 0) : 0;            // この端末が空なら、必ずバックアップ側を優先する
+        if (rd && rd.weeks && (rd.t || 0) > lt) { applyRemote(rd); }
+        else if (!rd || lt > (rd.t || 0)) { return push(); }
+        else setStat('自動バックアップ中: 最新です(' + hm() + ')', 'ok');
+      });
+    }).catch(function (e) {
+      if (e && e.code === 404 && sync.gist) { sync.gist = null; try { localStorage.removeItem('kabu-gh-gist'); } catch (x) {} return pull(); }
+      handleErr(e);
+    });
+  }
+  window.__kabuSyncSoon = function () { if (!sync.token) return; clearTimeout(sync.timer); sync.timer = setTimeout(push, 2500); };
+  $('ghStart').addEventListener('click', function () {
+    var t = $('ghToken').value.trim();
+    if (!t) { setStat('トークンを貼ってください。', 'bad'); return; }
+    sync.token = t; sync.gist = null;
+    try { localStorage.setItem('kabu-gh', t); localStorage.removeItem('kabu-gh-gist'); } catch (e) {}
+    $('ghToken').value = ''; showSync(); pull();
+  });
+  $('ghNow').addEventListener('click', function () { pull(); });
+  $('ghOff').addEventListener('click', function () {
+    sync.token = null; sync.gist = null;
+    try { localStorage.removeItem('kabu-gh'); localStorage.removeItem('kabu-gh-gist'); } catch (e) {}
+    showSync();
+  });
+  document.addEventListener('visibilitychange', function () { if (sync.token && document.visibilityState === 'visible') pull(); });
+  window.addEventListener('online', function () { if (sync.token) pull(); });
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+
+  // 起動: 保存があれば読み込む(旧形式の保存は今週に引き継ぐ)
+  var realWeek = sundayOf(new Date());
+  if (!loadStore()) {
+    var legacy = null;
+    try { legacy = JSON.parse(localStorage.getItem('kabu-v1') || 'null'); } catch (e) {}
+    store = { cur: null, weeks: {} };
+    store.weeks[realWeek] = legacy && legacy.prices ? legacy : emptyWeek(-1);
+  }
+  var limitWeek = addDays(realWeek, 7);
+  Object.keys(store.weeks).forEach(function (k) {
+    var w = store.weeks[k];
+    if (k > limitWeek && !w.buy && !w.prices.some(function (p) { return p != null; })) delete store.weeks[k];
+  });
+  var startWeek = (store.cur && store.cur >= realWeek && store.cur <= limitWeek && store.weeks[store.cur]) ? store.cur : realWeek;
+  store.cur = null;                       // 起動時は空の欄を保存で上書きしない
+  openWeek(startWeek);
+  showSync();
+  if (sync.token) pull();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }); }
+</script>
+</body>
+</html>
