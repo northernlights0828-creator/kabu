@@ -1,5 +1,5 @@
 // オフライン対応: 一度開いたら、ネットがなくても動く
-var CACHE = 'kabu-v16';
+var CACHE = 'kabu-v17';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

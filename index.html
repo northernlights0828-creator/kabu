@@ -731,7 +731,8 @@ if (typeof module !== 'undefined') module.exports = { MODES: MODES, sampleTrajec
   function save() {
     if (!store.cur) return;
     var d = readInputs(), old = store.weeks[store.cur];
-    if ($('prev').disabled) d.prev = old && old.prev != null ? old.prev : -1;   // 自動選択中は、手動の選択値を残す
+    if ($('prev').disabled) d.prev = old && old.prev != null ? old.prev : -1;   // 確定による自動選択中は、そのまま残す
+    if (old && old.ps) d.ps = old.ps;
     store.weeks[store.cur] = d; persist(true);
   }
   function trim(keep) {          // 4週目に進んだら、いちばん古い週を消す
@@ -968,15 +969,17 @@ if (typeof module !== 'undefined') module.exports = { MODES: MODES, sampleTrajec
     return w && w.prev != null ? w.prev : -1;
   }
   function syncPrev() {
-    var c = store.cur, a = autoPrev(c), sel = $('prev'), tag = $('prevtag');
-    if (a != null) {
+    var c = store.cur, a = autoPrev(c), sel = $('prev'), tag = $('prevtag'), w = store.weeks[c];
+    if (a != null) {                         // 前の週のパターンが確定している間だけ、自動で更新して固定する
+      var changed = w.prev !== a || w.ps !== 'a';
+      w.prev = a; w.ps = 'a'; if (changed) persist(true);
       sel.value = String(a); sel.disabled = true;
       tag.textContent = '先週入力値より確定'; tag.className = 'ptag auto';
-    } else {
-      var w = store.weeks[c];
+    } else {                                 // 確定していないときは、いまの値(手動、または前回の確定値)をそのまま残す
       sel.value = String(w && w.prev != null ? w.prev : -1); sel.disabled = false;
-      var manual = parseInt(sel.value, 10) >= 0;
-      tag.textContent = manual ? '手動選択中' : ''; tag.className = 'ptag manual';
+      var has = parseInt(sel.value, 10) >= 0;
+      tag.textContent = !has ? '' : (w && w.ps === 'a' ? '前回の確定値' : '手動選択中');
+      tag.className = 'ptag manual';
     }
   }
   function updateNav() {
@@ -1014,6 +1017,7 @@ if (typeof module !== 'undefined') module.exports = { MODES: MODES, sampleTrajec
   $('buy').addEventListener('input', onInput);
   $('prev').addEventListener('change', function () {
     var manual = parseInt($('prev').value, 10) >= 0;
+    if (store.weeks[store.cur]) store.weeks[store.cur].ps = 'm';
     $('prevtag').textContent = manual ? '手動選択中' : ''; $('prevtag').className = 'ptag manual';
     onInput();
   });
