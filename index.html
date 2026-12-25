@@ -46,6 +46,7 @@ header { display: flex; align-items: center; gap: 12px; }
 header svg { width: 52px; height: 52px; flex: none; }
 .ttl { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 h1 { font-family: var(--font-d); font-size: 26px; margin: 0; letter-spacing: .04em; line-height: 1.1; }
+.ver { font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; }
 .sub { margin: 0; font-size: 12px; color: var(--ink-2); background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 2px 12px; width: fit-content; max-width: 100%; }
 .main { display: grid; grid-template-columns: 340px 1fr; gap: 14px; align-items: start; }
 .left { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 14px; }
@@ -172,7 +173,8 @@ td.known .e { color: var(--accent); }
       <path d="M29 49 Q32 52.5 35 49" fill="none" stroke="#4a3b2a" stroke-width="2" stroke-linecap="round"/>
     </svg>
     <div class="ttl">
-      <h1>カブ価予想</h1>
+      <!-- 版番号: 更新のたびに sw.js の CACHE の番号とそろえて上げる -->
+      <h1>カブ価予想 <small class="ver">v19</small></h1>
       <p class="sub">入力した価格から、この週と次の週のカブ価を予想します</p>
     </div>
   </header>
