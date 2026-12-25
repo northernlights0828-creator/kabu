@@ -1,9 +1,10 @@
 // オフライン対応: 一度開いたら、ネットがなくても動く
 // 同じ github.io にある他のアプリ(優待残高)のキャッシュは消さないよう、'kabu-' で始まるものだけ整理する
-var CACHE = 'kabu-v19';   // index.html のタイトル横の版番号とそろえる
+var CACHE = 'kabu-v20';   // index.html のタイトル横の版番号とそろえる
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+// cache:'reload' = ブラウザの一時保存(GitHub Pagesは10分)を使わず、必ず最新を取りに行く
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
